@@ -1,0 +1,14 @@
+spring:
+  datasource:
+    # Testcontainers starts Postgres 16 automatically (needs Docker).
+    # To use an existing database instead, set DOCUFLOW_TEST_DB_URL (plus _USER/_PASSWORD).
+    url: ${DOCUFLOW_TEST_DB_URL:jdbc:tc:postgresql:16-alpine:///docuflow}
+    username: ${DOCUFLOW_TEST_DB_USER:test}
+    password: ${DOCUFLOW_TEST_DB_PASSWORD:test}
+
+docuflow:
+  storage:
+    root: ${java.io.tmpdir}/docuflow-test-blobs
+  jobs:
+    poll-interval-ms: 100
+    worker-threads: 2

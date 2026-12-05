@@ -1,0 +1,93 @@
+spring:
+  application:
+    name: docuflow-api
+  datasource:
+    url: ${DOCUFLOW_DB_URL:jdbc:postgresql://localhost:5432/docuflow}
+    username: ${DOCUFLOW_DB_USER:docuflow}
+    password: ${DOCUFLOW_DB_PASSWORD:docuflow}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc.time_zone: UTC
+  flyway:
+    enabled: true
+  jackson:
+    property-naming-strategy: SNAKE_CASE
+    default-property-inclusion: non_null
+    serialization:
+      write-dates-as-timestamps: false
+    deserialization:
+      fail-on-unknown-properties: true
+  servlet:
+    multipart:
+      max-file-size: ${DOCUFLOW_MAX_UPLOAD:25MB}
+      max-request-size: ${DOCUFLOW_MAX_REQUEST:60MB}
+  threads:
+    virtual:
+      enabled: true
+
+server:
+  error:
+    include-stacktrace: never
+  forward-headers-strategy: framework
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: alpha
+    tags-sorter: alpha
+
+docuflow:
+  public-base-url: ${DOCUFLOW_PUBLIC_BASE_URL:http://localhost:8080}
+  security:
+    # HMAC pepper for API key hashes. Must be set in every non-local environment.
+    api-key-pepper: ${DOCUFLOW_API_KEY_PEPPER:local-dev-pepper-change-me}
+    # HMAC secret for signed, expiring download links.
+    url-signing-secret: ${DOCUFLOW_URL_SIGNING_SECRET:local-dev-url-secret-change-me}
+  storage:
+    root: ${DOCUFLOW_STORAGE_ROOT:./data/blobs}
+    # Base64-encoded 256-bit AES key used to encrypt documents at rest.
+    # Generate with: openssl rand -base64 32
+    encryption-key: ${DOCUFLOW_STORAGE_KEY:MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=}
+    default-retention: 24h
+    download-link-ttl: 15m
+    purge-interval-ms: 300000
+  jobs:
+    worker-threads: ${DOCUFLOW_WORKER_THREADS:4}
+    poll-interval-ms: 500
+    lock-timeout: 10m
+    max-attempts: 3
+  ocr:
+    tesseract-path: ${DOCUFLOW_TESSERACT:tesseract}
+    default-language: eng
+    render-dpi: 300
+    timeout: 120s
+    max-pages: 50
+    # A PDF page with at least this many non-blank characters in its text layer skips OCR.
+    text-layer-min-chars: 25
+  conversion:
+    libreoffice-path: ${DOCUFLOW_SOFFICE:soffice}
+    timeout: 120s
+  metering:
+    # Monthly processing units (pages) included per plan. -1 = unlimited.
+    monthly-quota:
+      FREE: 100
+      STARTER: 2000
+      PROFESSIONAL: 20000
+      BUSINESS: 200000
+      ENTERPRISE: -1
