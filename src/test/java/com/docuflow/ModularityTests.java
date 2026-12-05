@@ -20,7 +20,8 @@ class ModularityTests {
 
     @Test
     void writeModuleDiagrams() {
-        // Output: target/spring-modulith-docs (PlantUML component diagrams + module canvases)
-        new Documenter(modules).writeModulesAsPlantUml().writeIndividualModulesAsPlantUml().writeModuleCanvases();
+        // Output: target/spring-modulith-docs (PlantUML component diagrams).
+        // Module canvases are left out: Modulith 1.4.1's canvas writer fails parsing its own Javadoc metadata.
+        new Documenter(modules).writeModulesAsPlantUml().writeIndividualModulesAsPlantUml();
     }
 }
